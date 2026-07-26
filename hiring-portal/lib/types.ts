@@ -31,11 +31,26 @@ export interface AiAnalysis {
 
 export interface ProjectMatch {
   claimedProject: string;
-  matchedRepo: string | null;
-  matchConfidence: number;
+  repoName?: string | null;
+  matchConfidence: string | number;
+  matchReason?: string;
+  developmentVerdict?: "original_sustained_work" | "original_short_burst" | "collaborative_contribution" | "single_session_upload" | "tutorial_or_clone" | "insufficient_data";
+  developmentVerdictReason?: string;
+  authorshipSummary?: string;
+  techStackAssessment?: {
+    confirmedByDependencies: string[];
+    claimedButUnconfirmed: string[];
+    verdict: "confirmed" | "partial" | "contradicted" | "no_dependency_file_found";
+  };
+  commitQualityAssessment?: "professional" | "standard" | "junior" | "single_session_dump";
+  commitQualityReason?: string;
+  recruiterInsight?: string;
   commitsByCandidate: number;
-  techOverlap: string[];
-  verdict: "verified" | "partial" | "not_found";
+  verdict: "verified" | "partial" | "not_found" | "not_found_public";
+  
+  // Legacy fields
+  matchedRepo?: string | null;
+  techOverlap?: string[];
 }
 
 export interface Candidate {

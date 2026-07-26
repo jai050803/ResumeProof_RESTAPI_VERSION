@@ -232,32 +232,148 @@ export default function StatusPage() {
             {result.aiAnalysis?.projectMatches && result.aiAnalysis.projectMatches.length > 0 && (
               <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-150">
                 <h3 className="text-base font-semibold text-slate-900 mb-4">Project Verification Details</h3>
-                <div className="space-y-4">
+                <div className="space-y-6">
                   {result.aiAnalysis.projectMatches.map((pm, i) => (
-                    <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-lg bg-slate-50 border border-slate-100 gap-4">
-                      <div>
-                        <div className="font-semibold text-slate-900 text-sm mb-1">{pm.claimedProject}</div>
-                        {pm.matchedRepo && (
-                          <div className="text-xs text-slate-500 flex items-center gap-1">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-                            {pm.matchedRepo}
-                          </div>
-                        )}
+                    <div key={i} className="flex flex-col p-5 rounded-xl bg-white border border-slate-200 shadow-sm gap-4 relative overflow-hidden">
+                      {/* Header row */}
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div>
+                          <div className="font-bold text-slate-900 text-lg mb-1">{pm.claimedProject}</div>
+                          {(pm.repoName || pm.matchedRepo) && (
+                            <div className="text-sm font-medium text-indigo-600 flex items-center gap-1.5 hover:underline">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                              <a href={`https://github.com/${result.githubUsername}/${(pm.repoName || pm.matchedRepo || "").split('/').pop()}`} target="_blank" rel="noopener noreferrer">
+                                {pm.repoName || pm.matchedRepo}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex flex-col items-end gap-2 shrink-0">
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                            pm.verdict === 'verified' ? 'bg-emerald-100 text-emerald-800' :
+                            pm.verdict === 'partial' ? 'bg-amber-100 text-amber-800' :
+                            'bg-slate-200 text-slate-800'
+                          }`}>
+                            {pm.verdict === 'verified' ? 'Verified' : pm.verdict === 'partial' ? 'Partial Match' : pm.verdict === 'not_found_public' ? 'Not Public' : 'Not Found'}
+                          </span>
+                          {pm.matchConfidence && (
+                            <div className={`text-xs font-semibold px-2 py-0.5 rounded ${
+                              pm.matchConfidence === 'high' || (typeof pm.matchConfidence === 'number' && pm.matchConfidence >= 75) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                              pm.matchConfidence === 'medium' || (typeof pm.matchConfidence === 'number' && pm.matchConfidence >= 50) ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                              'bg-red-50 text-red-700 border border-red-200'
+                            }`}>
+                              {typeof pm.matchConfidence === 'string' ? pm.matchConfidence.charAt(0).toUpperCase() + pm.matchConfidence.slice(1) + ' Confidence Match' : pm.matchConfidence + '% Match'}
+                            </div>
+                          )}
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        {pm.matchConfidence > 0 && (
-                          <div className="text-xs font-medium text-slate-500">
-                            {pm.matchConfidence}% Match
-                          </div>
-                        )}
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                          pm.verdict === 'verified' ? 'bg-emerald-100 text-emerald-700' :
-                          pm.verdict === 'partial' ? 'bg-amber-100 text-amber-700' :
-                          'bg-slate-200 text-slate-600'
-                        }`}>
-                          {pm.verdict === 'verified' ? 'Verified' : pm.verdict === 'partial' ? 'Partial Match' : 'Not Found'}
-                        </span>
-                      </div>
+
+                      {/* Recruiter Insight */}
+                      {pm.recruiterInsight && (
+                        <div className="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-lg mt-1">
+                          <h4 className="text-xs font-bold uppercase tracking-widest text-indigo-800 mb-1">Recruiter Insight</h4>
+                          <p className="text-indigo-900 text-sm font-medium leading-relaxed">
+                            "{pm.recruiterInsight}"
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Deep Details Grid */}
+                      {(pm.developmentVerdict || pm.commitQualityAssessment || pm.authorshipSummary || pm.techStackAssessment) ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-1">
+                          {/* Development Verdict */}
+                          {pm.developmentVerdict && (
+                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                              <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Development Pattern</h4>
+                              <div className={`text-sm font-bold mb-1 ${
+                                pm.developmentVerdict === 'original_sustained_work' || pm.developmentVerdict === 'collaborative_contribution' ? 'text-emerald-700' :
+                                pm.developmentVerdict === 'original_short_burst' ? 'text-indigo-700' :
+                                pm.developmentVerdict === 'single_session_upload' || pm.developmentVerdict === 'tutorial_or_clone' ? 'text-red-600' :
+                                'text-slate-700'
+                              }`}>
+                                {pm.developmentVerdict.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                              </div>
+                              {pm.developmentVerdictReason && <p className="text-xs text-slate-600">{pm.developmentVerdictReason}</p>}
+                            </div>
+                          )}
+
+                          {/* Commit Quality */}
+                          {pm.commitQualityAssessment && (
+                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                              <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Commit Quality</h4>
+                              <div className={`text-sm font-bold mb-1 ${
+                                pm.commitQualityAssessment === 'professional' ? 'text-emerald-700' :
+                                pm.commitQualityAssessment === 'standard' ? 'text-indigo-700' :
+                                pm.commitQualityAssessment === 'junior' ? 'text-amber-700' :
+                                'text-red-600'
+                              }`}>
+                                {pm.commitQualityAssessment.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                              </div>
+                              {pm.commitQualityReason && <p className="text-xs text-slate-600">{pm.commitQualityReason}</p>}
+                            </div>
+                          )}
+
+                          {/* Authorship */}
+                          {pm.authorshipSummary && (
+                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 md:col-span-2">
+                              <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Authorship Summary</h4>
+                              <p className="text-sm text-slate-700 font-medium">{pm.authorshipSummary}</p>
+                            </div>
+                          )}
+
+                          {/* Tech Stack */}
+                          {pm.techStackAssessment && (
+                            <div className="bg-slate-50 p-4 rounded-lg border border-slate-100 md:col-span-2">
+                              <div className="flex justify-between items-center mb-3">
+                                <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Tech Stack Verification</h4>
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                                  pm.techStackAssessment.verdict === 'confirmed' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' :
+                                  pm.techStackAssessment.verdict === 'partial' ? 'bg-amber-100 text-amber-700 border border-amber-200' :
+                                  pm.techStackAssessment.verdict === 'contradicted' ? 'bg-red-100 text-red-700 border border-red-200' :
+                                  'bg-slate-200 text-slate-600'
+                                }`}>
+                                  {pm.techStackAssessment.verdict}
+                                </span>
+                              </div>
+                              <div className="space-y-3">
+                                {pm.techStackAssessment.confirmedByDependencies && pm.techStackAssessment.confirmedByDependencies.length > 0 && (
+                                  <div>
+                                    <p className="text-[10px] font-semibold text-emerald-600 uppercase mb-1.5 flex items-center gap-1">
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                      Confirmed in code/dependencies
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {pm.techStackAssessment.confirmedByDependencies.map(t => (
+                                        <span key={t} className="bg-white border border-emerald-200 text-emerald-700 text-xs font-medium px-2 py-0.5 rounded">{t}</span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                                {pm.techStackAssessment.claimedButUnconfirmed && pm.techStackAssessment.claimedButUnconfirmed.length > 0 && (
+                                  <div>
+                                    <p className="text-[10px] font-semibold text-amber-600 uppercase mb-1.5 flex items-center gap-1 mt-2">
+                                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                      Claimed but not found in repo
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {pm.techStackAssessment.claimedButUnconfirmed.map(t => (
+                                        <span key={t} className="bg-white border border-amber-200 text-amber-700 text-xs font-medium px-2 py-0.5 rounded">{t}</span>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        /* Legacy view */
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {pm.techOverlap?.map(t => (
+                            <span key={t} className="bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium px-2.5 py-1 rounded-full">{t}</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
