@@ -1,4 +1,4 @@
-# ResumeProof: The Trust Layer for Technical Hiring
+# ResumeProof: The Trust Layer for Technical Hiring 
 
 Welcome to the root of **ResumeProof** — a highly scalable, AI-powered ecosystem designed to eliminate hallucinated resumes and automatically verify a candidate's actual engineering capabilities through their GitHub footprint.
 
