@@ -39,15 +39,16 @@ def perform_ai_verification(resume_claims: dict, raw_github_data: dict) -> dict:
     total_commits = raw_github_data.get("total_commits", 0)
     pinned_repos = raw_github_data.get("pinned_repos", [])
     
-    # Top 10 repos by stars/commits
-    original_repos = [r for r in raw_github_data.get("repos", []) if not r.get("is_fork")]
-    top_10 = sorted(original_repos, key=lambda x: x.get("stars", 0) + x.get("commit_count", 0), reverse=True)[:10]
-    top_10_formatted = []
-    for r in top_10:
-        top_10_formatted.append({
+    # All original and fork repos (up to 50) for comprehensive semantic matching
+    all_repos = raw_github_data.get("repos", [])
+    repos_formatted = []
+    for r in all_repos:
+        repos_formatted.append({
             "name": r.get("name"),
             "description": r.get("description"),
+            "topics": r.get("topics", []),
             "languages": list(r.get("languages", {}).keys()),
+            "is_fork": r.get("is_fork"),
             "commit_count": r.get("commit_count")
         })
         
@@ -64,7 +65,7 @@ RESUME CLAIMS:
 GITHUB DATA:
 - Username: {github_username}
 - Public repos: {repos_found}, Account age: {account_age} days
-- Top repos: {json.dumps(top_10_formatted, indent=2)}
+- Fetched repos for matching: {json.dumps(repos_formatted, indent=2)}
 - Pinned repos: {json.dumps(pinned_repos, indent=2)}
 - Total commits: {total_commits}
 
@@ -82,7 +83,8 @@ This gives you enough signal to reason about whether the GitHub profile looks li
 
 CRITICAL INSTRUCTIONS:
 1. Many professional developers work on private company repositories. Do NOT flag a profile as "suspicious" or "fabricated", or issue red flags, solely because their claimed professional projects cannot be found in their public GitHub data. Assess their authenticity based on the code they do have.
-2. For `commitsByCandidate`, use the `commit_count` provided in the Top repos data. If a project is not found, set it to 0, but do not issue a red flag for it if it appears to be a private company project.
+2. Semantic Project Matching: The formal resume project names (e.g., "1D-CNN Faculty Inspection Automation") often do NOT exactly match shorthand GitHub repository names (e.g., "faculty-inspection-cnn"). You MUST use semantic meaning, repository descriptions, and topics/technologies to find the best matching repository from the "Fetched repos for matching" list.
+3. For `commitsByCandidate`, use the `commit_count` provided in the repo data. If a project is not found after thorough semantic matching, set the verdict to "not_found_public" (meaning it may be private or client work), and set commits to 0. Do not issue a red flag for it.
 
 Return ONLY a JSON object with this exact shape:
 {{
@@ -93,7 +95,7 @@ Return ONLY a JSON object with this exact shape:
       "matchConfidence": number (0-100),
       "commitsByCandidate": number,
       "techOverlap": ["string"],
-      "verdict": "verified" | "partial" | "not_found"
+      "verdict": "verified" | "partial" | "not_found_public"
     }}
   ],
   "skillVerification": {{
