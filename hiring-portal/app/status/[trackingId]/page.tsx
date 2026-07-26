@@ -505,29 +505,29 @@ export default function StatusPage() {
             )}
 
             {/* GitHub Quality Signals */}
-            {result.rawGithubData?.qualitySignals && (
+            {(result.rawGithubData as any)?.qualitySignals ? (
               <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-150">
                 <h3 className="text-base font-semibold text-slate-900 mb-4">GitHub Authenticity Signals</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
                     <div className="text-xs text-slate-500 font-medium mb-1">Authenticity Score</div>
-                    <div className="text-2xl font-bold text-slate-900">{result.rawGithubData.qualitySignals.accountAuthenticityScore}<span className="text-sm text-slate-400 font-medium">/100</span></div>
+                    <div className="text-2xl font-bold text-slate-900">{(result.rawGithubData as any).qualitySignals.accountAuthenticityScore}<span className="text-sm text-slate-400 font-medium">/100</span></div>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
                     <div className="text-xs text-slate-500 font-medium mb-1">Active Months</div>
-                    <div className="text-2xl font-bold text-slate-900">{result.rawGithubData.qualitySignals.activeMonthsInLastYear}<span className="text-sm text-slate-400 font-medium">/12</span></div>
+                    <div className="text-2xl font-bold text-slate-900">{(result.rawGithubData as any).qualitySignals.activeMonthsInLastYear}<span className="text-sm text-slate-400 font-medium">/12</span></div>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
                     <div className="text-xs text-slate-500 font-medium mb-1">Primary Language</div>
-                    <div className="text-lg font-bold text-slate-900 mt-1">{result.rawGithubData.qualitySignals.primaryLanguage}</div>
+                    <div className="text-lg font-bold text-slate-900 mt-1">{(result.rawGithubData as any).qualitySignals.primaryLanguage}</div>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
                     <div className="text-xs text-slate-500 font-medium mb-1">Contribution Pattern</div>
-                    <div className="text-sm font-bold text-slate-900 mt-1 capitalize">{result.rawGithubData.qualitySignals.contributionPattern.replace('_', ' ')}</div>
+                    <div className="text-sm font-bold text-slate-900 mt-1 capitalize">{(result.rawGithubData as any).qualitySignals.contributionPattern.replace('_', ' ')}</div>
                   </div>
                 </div>
               </div>
-            )}
+            ) : null}
 
             {/* Flags */}
             {((result.flags && result.flags.length > 0) || (result.aiAnalysis?.redFlags && result.aiAnalysis.redFlags.length > 0)) && (
@@ -577,7 +577,7 @@ export default function StatusPage() {
             )}
 
             {/* Raw Evidence & Data Section */}
-            {result.rawGithubData?.repos && Array.isArray(result.rawGithubData.repos) && result.rawGithubData.repos.length > 0 && (
+            {(result.rawGithubData as any)?.repos && Array.isArray((result.rawGithubData as any).repos) && (result.rawGithubData as any).repos.length > 0 ? (
               <div className="bg-slate-900 rounded-xl p-6 shadow-sm overflow-hidden text-slate-300">
                 <div className="flex items-center gap-2 mb-4 border-b border-slate-700 pb-4">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400">
@@ -589,7 +589,7 @@ export default function StatusPage() {
                   The following data was fetched directly from GitHub via API and served as the ground-truth evidence for this report.
                 </p>
                 <div className="space-y-4 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
-                  {(result.rawGithubData.repos as any[]).map((repo, i) => (
+                  {((result.rawGithubData as any).repos as any[]).map((repo, i) => (
                     <div key={i} className="bg-slate-800 rounded p-4 border border-slate-700">
                       <div className="flex justify-between items-start mb-2">
                         <a href={`https://github.com/${repo.full_name}`} target="_blank" rel="noopener noreferrer" className="text-indigo-400 font-medium hover:underline flex items-center gap-1.5">
@@ -640,7 +640,7 @@ export default function StatusPage() {
                   ))}
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
         )}
 
