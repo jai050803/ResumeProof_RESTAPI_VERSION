@@ -164,3 +164,106 @@ def fetch_raw_github_data(username: str) -> dict:
     except GithubException as e:
         logger.error(f"GitHub API error fetching raw data for user {username}: {e}")
         raise e
+
+def fetch_deep_repo_details(username: str, repo_full_name: str) -> dict:
+    """
+    Fetches deep details for a matched repository including commit timeline,
+    dependency files, contributor stats, and branch info.
+    """
+    g = get_authenticated_github_client()
+    details = {
+        "commit_timeline": {},
+        "dependency_files": {},
+        "contributor_stats": {},
+        "branch_info": {}
+    }
+    
+    try:
+        repo = g.get_repo(repo_full_name)
+    except Exception as e:
+        logger.error(f"Error fetching repo {repo_full_name}: {e}")
+        return details
+
+    # Category 1: Commit Timeline
+    try:
+        commits = repo.get_commits(author=username)
+        commit_list = []
+        count = 0
+        for c in commits:
+            if count >= 100:
+                break
+            commit_list.append(c)
+            count += 1
+            
+        if commit_list:
+            most_recent_date = commit_list[0].commit.author.date
+            first_date = commit_list[-1].commit.author.date
+            span_days = (most_recent_date - first_date).days
+            recent_msgs = [c.commit.message for c in commit_list[:15]]
+            
+            details["commit_timeline"] = {
+                "first_commit": first_date.isoformat(),
+                "last_commit": most_recent_date.isoformat(),
+                "total_commits": count,
+                "span_days": span_days,
+                "recent_messages": recent_msgs
+            }
+    except Exception as e:
+        logger.warning(f"Error fetching commit timeline for {repo_full_name}: {e}")
+
+    # Category 2: Dependency Files
+    dep_files = ["package.json", "requirements.txt", "pyproject.toml", "go.mod", "build.gradle", "Gemfile", "Cargo.toml", "pom.xml"]
+    fetched_deps = {}
+    for filename in dep_files:
+        try:
+            content_file = repo.get_contents(filename)
+            # Handle if it's a list (e.g. somehow it's a directory)
+            if not isinstance(content_file, list):
+                content = content_file.decoded_content.decode('utf-8', errors='ignore')
+                fetched_deps[filename] = content[:800]
+        except Exception:
+            continue
+    details["dependency_files"] = fetched_deps
+
+    # Category 3: Contributor Stats
+    try:
+        stats = repo.get_stats_contributors()
+        if stats:
+            total_repo_commits = 0
+            candidate_commits = 0
+            candidate_additions = 0
+            for stat in stats:
+                total_repo_commits += stat.total
+                if stat.author and stat.author.login == username:
+                    candidate_commits = stat.total
+                    candidate_additions = sum([w.a for w in stat.weeks])
+            
+            perc = (candidate_commits / total_repo_commits * 100) if total_repo_commits > 0 else 0
+            details["contributor_stats"] = {
+                "total_repo_commits": total_repo_commits,
+                "candidate_commits": candidate_commits,
+                "candidate_additions": candidate_additions,
+                "authorship_percentage": round(perc, 1),
+                "total_contributors": len(stats)
+            }
+    except Exception as e:
+        logger.warning(f"Error fetching contributor stats for {repo_full_name}: {e}")
+
+    # Category 4: Branch Count and Names
+    try:
+        branches = repo.get_branches()
+        b_names = []
+        b_count = 0
+        for b in branches:
+            if b_count >= 30:
+                break
+            b_names.append(b.name)
+            b_count += 1
+        details["branch_info"] = {
+            "count": b_count,
+            "names": b_names
+        }
+    except Exception as e:
+        logger.warning(f"Error fetching branches for {repo_full_name}: {e}")
+
+    return details
