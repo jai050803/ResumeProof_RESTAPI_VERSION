@@ -385,31 +385,95 @@ export default function StatusPage() {
               <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-150">
                 <h3 className="text-base font-semibold text-slate-900 mb-4">Skill Verification Details</h3>
                 
-                {result.aiAnalysis.skillVerification.verifiedSkills.length > 0 && (
-                  <div className="mb-5">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500"><polyline points="20 6 9 17 4 12"/></svg>
-                      Verified on GitHub
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {result.aiAnalysis.skillVerification.verifiedSkills.map((s) => (
-                        <span key={s} className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium px-3 py-1 rounded-full">{s}</span>
-                      ))}
-                    </div>
+                {/* 3-Layer Model Display */}
+                {(result.aiAnalysis.skillVerification.evidencedSkills || result.aiAnalysis.skillVerification.noPublicEvidence || result.aiAnalysis.skillVerification.contradictedByEvidence || result.aiAnalysis.skillVerification.implausibleStack) ? (
+                  <div className="space-y-4">
+                    {result.aiAnalysis.skillVerification.evidencedSkills && result.aiAnalysis.skillVerification.evidencedSkills.length > 0 && (
+                      <div className="bg-emerald-50/50 p-4 rounded-lg border border-emerald-100">
+                        <h4 className="text-xs font-semibold text-emerald-800 uppercase tracking-wide mb-2 flex items-center gap-1">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                          Evidenced on GitHub
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {result.aiAnalysis.skillVerification.evidencedSkills.map((s) => (
+                            <span key={s} className="bg-white border border-emerald-200 text-emerald-700 text-xs font-medium px-3 py-1 rounded-full shadow-sm">{s}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {result.aiAnalysis.skillVerification.noPublicEvidence && result.aiAnalysis.skillVerification.noPublicEvidence.length > 0 && (
+                      <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                          No Public Evidence (May be private/deployment)
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {result.aiAnalysis.skillVerification.noPublicEvidence.map((s) => (
+                            <span key={s} className="bg-white border border-slate-200 text-slate-600 text-xs font-medium px-3 py-1 rounded-full">{s}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {result.aiAnalysis.skillVerification.contradictedByEvidence && result.aiAnalysis.skillVerification.contradictedByEvidence.length > 0 && (
+                      <div className="bg-red-50/50 p-4 rounded-lg border border-red-100">
+                        <h4 className="text-xs font-semibold text-red-800 uppercase tracking-wide mb-2 flex items-center gap-1">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
+                          Contradicted by Evidence
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {result.aiAnalysis.skillVerification.contradictedByEvidence.map((s) => (
+                            <span key={s} className="bg-white border border-red-200 text-red-700 text-xs font-medium px-3 py-1 rounded-full shadow-sm">{s}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {result.aiAnalysis.skillVerification.implausibleStack && result.aiAnalysis.skillVerification.implausibleStack.length > 0 && (
+                      <div className="bg-amber-50/50 p-4 rounded-lg border border-amber-100">
+                        <h4 className="text-xs font-semibold text-amber-800 uppercase tracking-wide mb-2 flex items-center gap-1">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                          Implausible given stack
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {result.aiAnalysis.skillVerification.implausibleStack.map((s) => (
+                            <span key={s} className="bg-white border border-amber-200 text-amber-700 text-xs font-medium px-3 py-1 rounded-full shadow-sm">{s}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
-                
-                {result.aiAnalysis.skillVerification.unverifiedSkills.length > 0 && (
-                  <div>
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                      Claimed but Unverified
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {result.aiAnalysis.skillVerification.unverifiedSkills.map((s) => (
-                        <span key={s} className="bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium px-3 py-1 rounded-full">{s}</span>
-                      ))}
-                    </div>
+                ) : (
+                  /* Legacy Display */
+                  <div className="space-y-4">
+                    {result.aiAnalysis.skillVerification.verifiedSkills && result.aiAnalysis.skillVerification.verifiedSkills.length > 0 && (
+                      <div className="mb-5">
+                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500"><polyline points="20 6 9 17 4 12"/></svg>
+                          Verified on GitHub
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {result.aiAnalysis.skillVerification.verifiedSkills.map((s) => (
+                            <span key={s} className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium px-3 py-1 rounded-full">{s}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {result.aiAnalysis.skillVerification.unverifiedSkills && result.aiAnalysis.skillVerification.unverifiedSkills.length > 0 && (
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                          Claimed but Unverified
+                        </h4>
+                        <div className="flex flex-wrap gap-2">
+                          {result.aiAnalysis.skillVerification.unverifiedSkills.map((s) => (
+                            <span key={s} className="bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium px-3 py-1 rounded-full">{s}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

@@ -55,15 +55,13 @@ def compute_confidence_score(
     # 4. Skill alignment (20 pts)
     claimed_skills = set(resume_claims.get("claimed_skills", []))
     github_langs = set(raw_github_data.get("all_languages", {}).keys())
-    ai_verified_skills = set(ai_analysis.get("skillVerification", {}).get("verifiedSkills", []))
+    ai_verified_skills = set(ai_analysis.get("skillVerification", {}).get("evidencedSkills", []))
     
     skill_alignment = 0
     if claimed_skills:
-        overlap_count = len([
-            s for s in claimed_skills 
-            if any(l.lower() == s.lower() for l in github_langs) or 
-               any(v.lower() == s.lower() for v in ai_verified_skills)
-        ])
+        # User requested formula: Skill Coverage = (evidenced skills / total claimed skills) * 100
+        # The AI now completely handles the 3-layer checking, so we just trust evidencedSkills.
+        overlap_count = len(ai_verified_skills)
         overlap = min(1.0, overlap_count / len(claimed_skills))
         skill_alignment = int(overlap * 100)
         base_score += int(overlap * 20)

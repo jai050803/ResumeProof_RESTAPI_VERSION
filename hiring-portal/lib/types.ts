@@ -20,9 +20,14 @@ export interface VerificationResult {
 export interface AiAnalysis {
   projectMatches: ProjectMatch[];
   skillVerification: {
-    verifiedSkills: string[];
-    unverifiedSkills: string[];
-    missingFromGithub: string[];
+    evidencedSkills?: string[];
+    noPublicEvidence?: string[];
+    contradictedByEvidence?: string[];
+    implausibleStack?: string[];
+    // legacy
+    verifiedSkills?: string[];
+    unverifiedSkills?: string[];
+    missingFromGithub?: string[];
   };
   redFlags: string[];
   overallVerdict: "authentic" | "mostly_authentic" | "suspicious" | "fabricated";

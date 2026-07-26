@@ -156,6 +156,18 @@ STRICT RULES:
 5. The recruiterInsight field must contain at least one number or date or quoted phrase from the actual evidence. If you cannot produce a specific insight, write "Insufficient data to assess — recommend candidate demo in technical interview".
 6. If any data categories failed to fetch, acknowledge this in the relevant field rather than hallucinating values.
 
+SKILL VERIFICATION (3-LAYER MODEL):
+For each claimed skill, evaluate it using this exact 3-Layer model:
+- Layer 1: Does this language/framework appear in ANY repo's language stats or topic tags across ALL repos provided?
+- Layer 2: Does any dependency file in ANY matched repo contain this package or an equivalent?
+- Layer 3: Is this skill strongly implied by a confirmed adjacent skill?
+
+If any layer has evidence, the skill is "evidencedSkills".
+If no layer has evidence, place it in:
+- "noPublicEvidence" (may be a private/deployment/database tool like MySQL, AWS, Docker, which doesn't usually appear in code language stats).
+- "contradictedByEvidence" (if the repo explicitly uses a different competing technology for the exact same purpose).
+- "implausibleStack" (if the skill makes no sense given the demonstrated stack).
+
 Return ONLY a JSON object with this exact shape:
 {{
   "projectMatches": [
@@ -180,9 +192,10 @@ Return ONLY a JSON object with this exact shape:
     }}
   ],
   "skillVerification": {{
-    "verifiedSkills": ["string"],
-    "unverifiedSkills": ["string"],
-    "missingFromGithub": ["string"]
+    "evidencedSkills": ["string"],
+    "noPublicEvidence": ["string"],
+    "contradictedByEvidence": ["string"],
+    "implausibleStack": ["string"]
   }},
   "redFlags": ["string"],
   "overallVerdict": "authentic" | "mostly_authentic" | "suspicious" | "fabricated",
@@ -208,9 +221,10 @@ Return ONLY a JSON object with this exact shape:
         return {
             "projectMatches": [],
             "skillVerification": {
-                "verifiedSkills": [],
-                "unverifiedSkills": [],
-                "missingFromGithub": []
+                "evidencedSkills": [],
+                "noPublicEvidence": [],
+                "contradictedByEvidence": [],
+                "implausibleStack": []
             },
             "redFlags": ["AI_ANALYSIS_FAILED"],
             "overallVerdict": "suspicious",
