@@ -575,6 +575,72 @@ export default function StatusPage() {
                 <p className="text-slate-700 text-sm leading-relaxed">{result.aiAnalysis.summary}</p>
               </div>
             )}
+
+            {/* Raw Evidence & Data Section */}
+            {result.rawGithubData?.repos && Array.isArray(result.rawGithubData.repos) && result.rawGithubData.repos.length > 0 && (
+              <div className="bg-slate-900 rounded-xl p-6 shadow-sm overflow-hidden text-slate-300">
+                <div className="flex items-center gap-2 mb-4 border-b border-slate-700 pb-4">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400">
+                    <path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="m3 15 2 2 4-4"/>
+                  </svg>
+                  <h3 className="text-slate-100 text-sm uppercase tracking-widest font-bold">Raw GitHub Evidence</h3>
+                </div>
+                <p className="text-xs text-slate-400 mb-4">
+                  The following data was fetched directly from GitHub via API and served as the ground-truth evidence for this report.
+                </p>
+                <div className="space-y-4 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
+                  {(result.rawGithubData.repos as any[]).map((repo, i) => (
+                    <div key={i} className="bg-slate-800 rounded p-4 border border-slate-700">
+                      <div className="flex justify-between items-start mb-2">
+                        <a href={`https://github.com/${repo.full_name}`} target="_blank" rel="noopener noreferrer" className="text-indigo-400 font-medium hover:underline flex items-center gap-1.5">
+                          {repo.name}
+                          {repo.is_fork && <span className="text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded ml-2 uppercase tracking-wide">Fork</span>}
+                        </a>
+                        <div className="flex items-center gap-3 text-xs text-slate-400 font-mono">
+                          <span className="flex items-center gap-1"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>{repo.stars}</span>
+                          <span className="flex items-center gap-1"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"/><path d="M12 12v3"/></svg>{repo.forks}</span>
+                        </div>
+                      </div>
+                      
+                      {repo.description && <p className="text-xs text-slate-400 mb-3">{repo.description}</p>}
+                      
+                      <div className="grid grid-cols-2 gap-4 text-xs">
+                        <div>
+                          <span className="text-slate-500 mr-2 uppercase text-[10px] font-bold">Commits</span>
+                          <span className="font-mono text-slate-300">{repo.commit_count || 0} recent</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 mr-2 uppercase text-[10px] font-bold">Created</span>
+                          <span className="font-mono text-slate-300">{new Date(repo.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
+
+                      {repo.topics && repo.topics.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {repo.topics.map((t: string) => (
+                            <span key={t} className="text-[10px] bg-slate-700/50 text-slate-300 border border-slate-600 px-1.5 py-0.5 rounded">{t}</span>
+                          ))}
+                        </div>
+                      )}
+                      
+                      {repo.languages && Object.keys(repo.languages).length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-slate-700/50">
+                          <span className="text-slate-500 mr-2 uppercase text-[10px] font-bold">Languages Detected</span>
+                          <div className="flex flex-wrap gap-3 mt-1.5">
+                            {Object.entries(repo.languages).slice(0, 5).map(([lang, bytes]) => (
+                              <div key={lang} className="flex items-center gap-1.5 text-xs text-slate-300">
+                                <div className="w-1.5 h-1.5 rounded-full bg-indigo-500"></div>
+                                {lang} <span className="text-slate-500 font-mono text-[10px]">({Math.round((bytes as number)/1024)}kb)</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
